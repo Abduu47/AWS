@@ -1,1 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AWS services mind map</title>
+<style>
+:root{--bg:#F3F6F8;--ink:#14222B;--mute:#51636F;--line:#9FB0BB;--chip:#FFFFFF;--chipb:#C5D1D9;--acc:#3B3FBF;--accbg:#ECECFC;--accb:#8E91E6;--root:#14222B;--rootink:#FFFFFF;--dom:#DFE8ED;--domb:#B9C8D2;--tip:#14222B;--tipink:#F3F6F8;--tipmute:#B6C6D0}
+@media (prefers-color-scheme:dark){:root{--bg:#10181D;--ink:#E6EDF1;--mute:#9DB0BC;--line:#4A5C67;--chip:#1A252C;--chipb:#33444F;--acc:#B3B5FF;--accbg:#23244A;--accb:#5E61C9;--root:#E6EDF1;--rootink:#10181D;--dom:#1F2C34;--domb:#3A4C57;--tip:#E6EDF1;--tipink:#10181D;--tipmute:#42545F}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.5}
+main{max-width:1000px;margin:0 auto;padding:40px 24px 64px}
+h1{font-size:26px;font-weight:600;margin:0 0 6px;letter-spacing:-.01em}
+.intro{margin:0 0 20px;color:var(--mute);font-size:15px;max-width:62ch}
+.top{display:flex;align-items:center;gap:20px;flex-wrap:wrap;margin-bottom:8px}
+.root{padding:10px 24px;border-radius:12px;background:var(--root);color:var(--rootink);font-weight:600;font-size:17px}
+.lg{font-size:13px;color:var(--mute);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tree{margin-left:30px;border-left:1.5px solid var(--line)}
+.row{position:relative;display:flex;gap:16px;align-items:flex-start;padding:8px 0 8px 32px}
+.row::before{content:"";position:absolute;left:0;top:24px;width:24px;border-top:1.5px solid var(--line)}
+.dom{flex:0 0 170px;padding:6px 12px;border-radius:8px;font-weight:600;font-size:14px;background:var(--dom);border:1px solid var(--domb)}
+.chips{display:flex;flex-wrap:wrap;gap:7px;flex:1}
+.chip{font:inherit;font-size:13.5px;padding:3px 11px;border-radius:999px;border:1px solid var(--chipb);background:var(--chip);color:var(--ink);cursor:help;line-height:1.5;transition:border-color .12s,background .12s}
+.chip:hover,.chip:focus-visible{border-color:var(--ink);outline:none}
+.chip:focus-visible{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}
+.chip.m{border:1px dashed var(--accb);background:var(--accbg);color:var(--acc)}
+.chip.m:hover,.chip.m:focus-visible{border-color:var(--acc)}
+.chip.m b{font-weight:400;font-size:11.5px;margin-left:6px;opacity:.9}
+.chip.hl{border-style:solid;border-color:var(--acc);box-shadow:0 0 0 2px var(--accbg)}
+.legend-chip{cursor:default}
+#tip{position:absolute;display:none;z-index:10;width:max-content;max-width:290px;padding:12px 16px;border-radius:22px;background:var(--tip);color:var(--tipink);font-size:13.5px;line-height:1.45;pointer-events:none}
+#tip::before,#tip::after{content:"";position:absolute;border-radius:50%;background:var(--tip)}
+#tip::before{width:11px;height:11px;bottom:-14px;left:calc(var(--tx,24px) - 5px)}
+#tip::after{width:6px;height:6px;bottom:-23px;left:calc(var(--tx,24px) - 3px)}
+#tip.below::before{bottom:auto;top:-14px}
+#tip.below::after{bottom:auto;top:-23px}
+#tip strong{display:block;font-weight:600;margin-bottom:2px;font-size:14px}
+#tip p{margin:0}
+#tip em{display:block;margin-top:7px;padding-top:6px;border-top:1px solid var(--tipmute);font-style:normal;font-size:12.5px;opacity:.9}
+.foot{margin-top:28px;font-size:13px;color:var(--mute)}
+@media (max-width:560px){main{padding:24px 14px 48px}.row{flex-direction:column;gap:8px}.dom{flex:none}.tree{margin-left:12px}}
+@media print{#tip{display:none!important}}
+</style>
+</head>
+<body>
+<main>
+<h1>AWS services by domain</h1>
+<p class="intro">Hover over any service, or tap it on a phone, for a short explanation. Dashed outlines mark services that belong to more than one domain.</p>
+<div class="top">
+  <div class="root">AWS services</div>
+  <div class="lg"><span class="chip legend-chip">Service</span> one domain <span class="chip m legend-chip">Service<b>+ Other</b></span> also in another domain</div>
+</div>
+<div class="tree" id="tree"></div>
+<p class="foot">Hovering a dashed service highlights its other appearances on the map.</p>
+<div id="tip" role="tooltip"></div>
+</main>
+<script>
+var S={
+"EC2":["Amazon EC2 (Elastic Compute Cloud)","Rent virtual servers in minutes. You choose the CPU, memory, storage, and operating system."],
+"Auto Scaling":["Amazon EC2 Auto Scaling","Adds or removes EC2 instances automatically based on load, and replaces unhealthy ones."],
+"Lambda":["AWS Lambda","Run code without managing servers. You upload a function and pay only while it runs."],
+"Elastic Beanstalk":["AWS Elastic Beanstalk","Upload your app and AWS sets up the servers, load balancing, and scaling for you."],
+"Lightsail":["Amazon Lightsail","Simple, fixed-price servers, databases, and storage for small projects with an easy console."],
+"Batch":["AWS Batch","Runs large numbers of batch computing jobs and manages the compute resources for you."],
+"App Runner":["AWS App Runner","Deploy a web app or API from source code or a container image with almost no setup."],
+"Fargate":["AWS Fargate","Run containers without managing servers. Works with both ECS and EKS."],
+"ECS":["Amazon ECS (Elastic Container Service)","AWS's own service for running and managing Docker containers."],
+"EKS":["Amazon EKS (Elastic Kubernetes Service)","A managed Kubernetes control plane for running containers at scale."],
+"ECR":["Amazon ECR (Elastic Container Registry)","A private place to store, version, and pull your Docker images."],
+"S3":["Amazon S3 (Simple Storage Service)","Store any amount of files, called objects, in buckets with very high durability."],
+"EBS":["Amazon EBS (Elastic Block Store)","Virtual hard drives that attach to an EC2 instance."],
+"EFS":["Amazon EFS (Elastic File System)","A shared network file system that many EC2 instances can use at the same time."],
+"FSx":["Amazon FSx","Managed file systems for specialised needs, such as Windows File Server and Lustre."],
+"S3 Glacier":["Amazon S3 Glacier","Very low-cost storage classes for archives you rarely need to read."],
+"Storage Gateway":["AWS Storage Gateway","Connects on-premises systems to AWS storage so local apps can use the cloud."],
+"AWS Backup":["AWS Backup","Central, automated backups across services such as EBS, RDS, and EFS."],
+"DataSync":["AWS DataSync","Fast, automated transfer of large amounts of data between on-premises storage and AWS."],
+"RDS":["Amazon RDS (Relational Database Service)","Managed MySQL, PostgreSQL, MariaDB, Oracle, and SQL Server, with backups and patching handled for you."],
+"Aurora":["Amazon Aurora","AWS's high-performance, MySQL- and PostgreSQL-compatible database with built-in replication."],
+"DynamoDB":["Amazon DynamoDB","A fully managed NoSQL key-value database with single-digit millisecond speed at any scale."],
+"ElastiCache":["Amazon ElastiCache","A managed in-memory cache (Redis or Memcached) that makes apps faster."],
+"DocumentDB":["Amazon DocumentDB","A managed document database compatible with MongoDB workloads."],
+"Neptune":["Amazon Neptune","A managed graph database for highly connected data such as social networks."],
+"Redshift":["Amazon Redshift","A managed data warehouse for fast analytical SQL queries on very large datasets."],
+"DMS":["AWS DMS (Database Migration Service)","Moves databases to AWS, or between engines, with minimal downtime."],
+"VPC":["Amazon VPC (Virtual Private Cloud)","Your private network in AWS. It holds subnets, route tables, gateways, and security groups."],
+"Route 53":["Amazon Route 53","AWS's DNS service. Turns domain names into IP addresses and can route traffic by health or location."],
+"CloudFront":["Amazon CloudFront","A content delivery network that caches your content at edge locations close to users."],
+"ELB (ALB, NLB)":["Elastic Load Balancing","Spreads incoming traffic across healthy targets. ALB handles HTTP and HTTPS, NLB handles TCP and UDP."],
+"Direct Connect":["AWS Direct Connect","A dedicated private network line from your data center to AWS."],
+"Transit Gateway":["AWS Transit Gateway","A central hub that connects many VPCs and on-premises networks."],
+"Site-to-Site VPN":["AWS Site-to-Site VPN","An encrypted tunnel over the internet between your network and a VPC."],
+"Global Accelerator":["AWS Global Accelerator","Sends users to the nearest healthy endpoint over AWS's global network for better speed and availability."],
+"PrivateLink":["AWS PrivateLink","Reach services privately inside AWS without sending traffic over the public internet."],
+"API Gateway":["Amazon API Gateway","Create, publish, and secure APIs that trigger back-end services such as Lambda."],
+"ACM":["AWS Certificate Manager","Issues and renews free SSL/TLS certificates so your site can use HTTPS."],
+"WAF":["AWS WAF (Web Application Firewall)","Blocks common web attacks, such as SQL injection, using rules you define."],
+"Shield":["AWS Shield","Protects against DDoS attacks. Standard protection is on by default at no extra cost."],
+"IAM":["AWS IAM (Identity and Access Management)","Controls who, through users and roles, can do what in your account."],
+"KMS":["AWS KMS (Key Management Service)","Creates and controls the encryption keys used to protect your data."],
+"Secrets Manager":["AWS Secrets Manager","Stores and rotates passwords, API keys, and database credentials securely."],
+"Cognito":["Amazon Cognito","Adds sign-up, sign-in, and user management to web and mobile apps."],
+"GuardDuty":["Amazon GuardDuty","Threat detection that watches logs and network traffic for suspicious activity."],
+"Inspector":["Amazon Inspector","Scans EC2 instances, containers, and Lambda functions for software vulnerabilities."],
+"Macie":["Amazon Macie","Finds and protects sensitive data, such as personal information, stored in S3."],
+"Security Hub":["AWS Security Hub","One dashboard that collects security findings from many AWS security services."],
+"CloudTrail":["AWS CloudTrail","Records every API call in your account. It is your audit log of who did what and when."],
+"Config":["AWS Config","Tracks how your resources are configured over time and checks them against compliance rules."],
+"Organizations":["AWS Organizations","Manage many AWS accounts centrally, with consolidated billing and policies."],
+"Control Tower":["AWS Control Tower","Sets up a secure, well-governed multi-account environment with built-in guardrails."],
+"Trusted Advisor":["AWS Trusted Advisor","Gives recommendations on cost, performance, security, and reliability."],
+"Cost Explorer and Budgets":["AWS Cost Explorer and Budgets","See where your money goes and set alerts when spending passes a limit."],
+"CloudWatch":["Amazon CloudWatch","Collects metrics and logs, draws dashboards, and triggers alarms."],
+"CloudFormation":["AWS CloudFormation","Infrastructure as code. Describe resources in a template and AWS builds them for you."],
+"Systems Manager":["AWS Systems Manager","Manage and automate tasks on your servers, including patching and shell access without opening SSH."],
+"CodeCommit":["AWS CodeCommit","Managed private Git repositories for your source code."],
+"CodeBuild":["AWS CodeBuild","Compiles code, runs tests, and produces build outputs without build servers to manage."],
+"CodeDeploy":["AWS CodeDeploy","Automates deploying applications to EC2, Lambda, and on-premises servers."],
+"CodePipeline":["AWS CodePipeline","Automates the steps of a release, from source to build to test to deploy, as a CI/CD pipeline."],
+"CodeArtifact":["AWS CodeArtifact","Stores and shares software packages such as npm, pip, and Maven."],
+"X-Ray":["AWS X-Ray","Traces requests through your application to find slow spots and errors."],
+"Athena":["Amazon Athena","Run SQL queries directly on files in S3 with no servers to manage."],
+"EMR":["Amazon EMR","Managed big-data clusters for Spark, Hadoop, and similar frameworks."],
+"Glue":["AWS Glue","A serverless ETL service that discovers, cleans, and moves data."],
+"QuickSight":["Amazon QuickSight","A business intelligence tool for dashboards and visualisations."],
+"OpenSearch":["Amazon OpenSearch Service","A managed search and log-analytics engine, the successor to Elasticsearch."],
+"Lake Formation":["AWS Lake Formation","Builds and secures a data lake on S3 quickly."],
+"Kinesis":["Amazon Kinesis","Collects and processes streaming data, such as clickstreams and logs, in real time."],
+"MSK":["Amazon MSK (Managed Streaming for Apache Kafka)","A managed Apache Kafka service for streaming data."],
+"SQS":["Amazon SQS (Simple Queue Service)","A message queue that lets parts of your app communicate without being tightly linked."],
+"SNS":["Amazon SNS (Simple Notification Service)","Sends messages to many subscribers at once by email, SMS, or other services."],
+"EventBridge":["Amazon EventBridge","An event bus that routes events from AWS services and your apps to targets."],
+"Step Functions":["AWS Step Functions","Orchestrates multi-step workflows visually, linking Lambda and other services."],
+"Amazon MQ":["Amazon MQ","Managed message brokers (ActiveMQ and RabbitMQ) for apps that already use them."],
+"AppSync":["AWS AppSync","A managed GraphQL API service."],
+"SageMaker":["Amazon SageMaker","Build, train, and deploy machine learning models."],
+"Bedrock":["Amazon Bedrock","Access foundation models from several providers through one API to build generative AI apps."],
+"Rekognition":["Amazon Rekognition","Image and video analysis, such as detecting objects and faces."],
+"Comprehend":["Amazon Comprehend","Natural language processing, including sentiment, key phrases, and entities."],
+"Textract":["Amazon Textract","Extracts text and tables from scanned documents."],
+"Transcribe":["Amazon Transcribe","Converts speech to text."],
+"Polly":["Amazon Polly","Converts text to lifelike speech."],
+"Lex":["Amazon Lex","Builds chatbots and voice assistants."],
+"Application Migration Service":["AWS Application Migration Service","Lifts and shifts servers from on-premises or other clouds to AWS with minimal changes."],
+"Snowball":["AWS Snowball","Physical devices that AWS ships to you to move huge amounts of data offline."],
+"Transfer Family":["AWS Transfer Family","Transfer files into and out of S3 or EFS using SFTP, FTPS, and FTP."]
+};
+var D=[
+["Compute","Compute",["EC2","Auto Scaling","Lambda","Elastic Beanstalk","Lightsail","Batch","App Runner","Fargate"]],
+["Containers","Containers",["ECS","EKS","ECR","Fargate"]],
+["Storage","Storage",["S3","EBS","EFS","FSx","S3 Glacier","Storage Gateway","AWS Backup","DataSync"]],
+["Databases","Databases",["RDS","Aurora","DynamoDB","ElastiCache","DocumentDB","Neptune","Redshift","DMS"]],
+["Networking and content delivery","Networking",["VPC","Route 53","CloudFront","ELB (ALB, NLB)","Direct Connect","Transit Gateway","Site-to-Site VPN","Global Accelerator","PrivateLink","API Gateway","ACM","WAF","Shield"]],
+["Security and identity","Security",["IAM","KMS","Secrets Manager","Cognito","GuardDuty","Inspector","Macie","Security Hub","ACM","WAF","Shield","CloudTrail","Config"]],
+["Management and governance","Management",["Organizations","Control Tower","Trusted Advisor","Cost Explorer and Budgets","CloudWatch","CloudFormation","Systems Manager","X-Ray","CloudTrail","Config","AWS Backup"]],
+["DevOps and developer tools","DevOps",["CodeCommit","CodeBuild","CodeDeploy","CodePipeline","CodeArtifact","CloudFormation","Systems Manager","CloudWatch","X-Ray"]],
+["Analytics","Analytics",["Athena","EMR","Glue","QuickSight","OpenSearch","Lake Formation","Redshift","Kinesis","MSK"]],
+["Application integration","App integration",["SQS","SNS","EventBridge","Step Functions","Amazon MQ","AppSync","API Gateway","Kinesis","MSK"]],
+["AI and machine learning","AI and ML",["SageMaker","Bedrock","Rekognition","Comprehend","Textract","Transcribe","Polly","Lex"]],
+["Migration and transfer","Migration",["Application Migration Service","Snowball","Transfer Family","DMS","DataSync"]]
+];
+var where={};
+D.forEach(function(d){d[2].forEach(function(k){(where[k]=where[k]||[]).push(d[1]);});});
+var tree=document.getElementById("tree"),tip=document.getElementById("tip"),active=null,n=0;
+D.forEach(function(d){
+  var row=document.createElement("div");row.className="row";
+  var lab=document.createElement("div");lab.className="dom";lab.textContent=d[0];
+  var box=document.createElement("div");box.className="chips";
+  d[2].forEach(function(k){
+    var others=where[k].filter(function(x){return x!==d[1];});
+    var b=document.createElement("button");
+    b.type="button";b.className="chip"+(others.length?" m":"");
+    b.dataset.key=k;b.dataset.others=others.join(", ");
+    b.id="chip"+(n++);
+    b.appendChild(document.createTextNode(k));
+    if(others.length){var t=document.createElement("b");t.textContent="+ "+others.join(", ");b.appendChild(t);}
+    box.appendChild(b);
+  });
+  row.appendChild(lab);row.appendChild(box);tree.appendChild(row);
+});
+function hide(){
+  tip.style.display="none";
+  document.querySelectorAll(".hl").forEach(function(e){e.classList.remove("hl");});
+  if(active){active.removeAttribute("aria-describedby");active=null;}
+}
+function place(ax,ay){
+  var w=tip.offsetWidth,ht=tip.offsetHeight;
+  var px=window.pageXOffset,py=window.pageYOffset;
+  var vw=document.documentElement.clientWidth;
+  var x=ax-w/2;
+  x=Math.max(12,Math.min(x,vw-w-12));
+  var tx=Math.max(20,Math.min(ax-x,w-20));
+  tip.style.setProperty("--tx",tx+"px");
+  var below=ay-ht-34<8;
+  tip.classList.toggle("below",below);
+  var y=below?ay+34:ay-ht-30;
+  tip.style.left=(x+px)+"px";tip.style.top=(y+py)+"px";
+}
+function show(el,mx,my){
+  hide();active=el;
+  var k=el.dataset.key,s=S[k];
+  tip.innerHTML="";
+  var h=document.createElement("strong");h.textContent=s[0];
+  var p=document.createElement("p");p.textContent=s[1];
+  tip.appendChild(h);tip.appendChild(p);
+  if(el.dataset.others){
+    var a=document.createElement("em");
+    a.textContent="Also in: "+el.dataset.others;
+    tip.appendChild(a);
+    document.querySelectorAll(".chip.m").forEach(function(c){if(c.dataset.key===k&&c!==el)c.classList.add("hl");});
+  }
+  el.setAttribute("aria-describedby","tip");
+  tip.style.left="0px";tip.style.top="0px";
+  tip.style.display="block";
+  if(mx===undefined){var r=el.getBoundingClientRect();mx=r.left+r.width/2;my=r.top;}
+  place(mx,my);
+}
+tree.addEventListener("mouseover",function(e){var c=e.target.closest(".chip");if(c&&c!==active)show(c,e.clientX,e.clientY);});
+tree.addEventListener("mousemove",function(e){var c=e.target.closest(".chip");if(!c)return;if(c===active)place(e.clientX,e.clientY);else show(c,e.clientX,e.clientY);});
+tree.addEventListener("mouseout",function(e){var to=e.relatedTarget;if(!(to&&to.closest&&to.closest(".chip")===active))hide();});
+tree.addEventListener("focusin",function(e){var c=e.target.closest(".chip");if(c&&c!==active)show(c);});
+tree.addEventListener("focusout",hide);
+tree.addEventListener("click",function(e){var c=e.target.closest(".chip");if(c&&c!==active)show(c,e.clientX,e.clientY);});
+document.addEventListener("click",function(e){if(!e.target.closest(".chip"))hide();});
+document.addEventListener("keydown",function(e){if(e.key==="Escape")hide();});
+window.addEventListener("scroll",function(){if(active)hide();},{passive:true});
+</script>
+</body>
+</html>
 
